@@ -5,7 +5,7 @@ Cach chay (tu thu muc goc cua kho):
     python src/chay_bo_sung.py split      # chi phan 1
     python src/chay_bo_sung.py multinet   # chi phan 2
 
-1. Chon lambda cua WL-Merge theo Q-bar tren hat giong 0-9, bao cao tren hat giong 10-19
+1. Chon lambda cua WL-Merge theo Q-bar tren seed 0-9, bao cao tren seed 10-19
    -> results/v7_lambda_split.json (Muc 5.6 cua bao cao).
 2. Bay baseline cua thu vien multinet (goi uunet): glouvain, infomap, abacus,
    clique percolation, flat_ec, flat_nw, mdlp; moi phuong phap chay 5 lan

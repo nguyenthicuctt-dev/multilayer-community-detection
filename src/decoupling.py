@@ -11,9 +11,9 @@ Y tuong (tach lop, network decoupling):
   5. CE-OR-B (cai tien cua nhom): canh OR con lai giua hai sieu nut ("canh cau",
      khong la canh noi o lop nao chua no) duoc giu voi trong so beta:
         w(A,B) = |E_AB| + beta * |B_AB|
-     khuyen w(A,A) = so canh OR ben trong A (giu mat do sieu nut).
+     self-loop w(A,A) = so canh OR ben trong A (giu mat do sieu nut).
      beta chon trong luoi BETAS bang modularity tren mang OR, KHONG dung nhan.
-     Tham so loops tach rieng tac dung cua khuyen (mac dinh: bat khi beta > 0).
+     Tham so loops tach rieng tac dung cua self-loop (mac dinh: bat khi beta > 0).
 
 Moi ham tra ve (partition: dict dinh -> nhan, info: dict).
 """
@@ -109,7 +109,7 @@ def meta_graph(edge_graph, internal, group, beta=0.0, weighting="a", loops=None)
     Canh giua hai sieu nut khac nhau:
       - thuoc internal (canh noi o it nhat mot lop co canh do) -> trong so 1
       - con lai (canh cau)                                    -> trong so beta
-    Canh trong cung sieu nut -> khuyen trong so 1, chi them khi loops = True.
+    Canh trong cung sieu nut -> self-loop trong so 1, chi them khi loops = True.
     loops = None: bat khi beta > 0 (CE-OR-B mac dinh); beta = 0, loops = False -> CE-OR.
     weighting: 'a' = w_a (so canh); 'f' = w_f = so canh / (|V_A| |V_B|)."""
     if loops is None:
@@ -163,14 +163,14 @@ def ce_and(layers, seed=0, weighting="a", parts=None):
 
 def ce_or(layers, seed=0, weighting="a", parts=None):
     """CE-OR (Algorithm 6 cua [2]): metanode = cong dong CE-AND; metaedge = canh noi bo
-    cong dong (cung lop co canh) giua hai metanode; bo canh cau va khuyen; Louvain tren do thi meta."""
+    cong dong (cung lop co canh) giua hai metanode; bo canh cau va self-loop; Louvain tren do thi meta."""
     nodes, parts, group = _parts_group(layers, seed, parts)
     M = meta_graph(union_graph(layers), internal_union(layers, parts), group, 0.0, weighting, False)
     return _expand(comm(M, seed, weight="weight"), group, nodes), {"n_groups": len(set(group.values()))}
 
 
 def ce_or_b(layers, seed=0, betas=BETAS, weighting="a", parts=None, loops=None):
-    """CE-OR-B (cai tien cua nhom): giu canh cau voi trong so beta, them khuyen giu mat do;
+    """CE-OR-B (cai tien cua nhom): giu canh cau voi trong so beta, them self-loop giu mat do;
     chon beta bang modularity tren mang OR (khong dung nhan). beta = 0 va loops = False -> CE-OR."""
     G = union_graph(layers)
     nodes, parts, group = _parts_group(layers, seed, parts)

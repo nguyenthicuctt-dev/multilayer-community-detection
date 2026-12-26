@@ -9,12 +9,12 @@ Che do:
   ce     CE-AND, CE-OR (w_a, w_f), CE-OR-B (+ multinet neu co)   -> results_C.json
   noise  E8: thay mot lop bang canh ngau nhien (p = 0.3, 0.7, 1) -> results_noise.json
   time   E9: thoi gian theo so dinh n (mang tong hop)            -> results_time.json
-  split  chon lambda theo Q-bar tren hat giong 0-9, bao cao tren 10-19
+  split  chon lambda theo Q-bar tren seed 0-9, bao cao tren 10-19
   cov    WL-Merge co them do phu c_l: trong so lop va do chinh xac
-  bridge E7: mang tong hop 2 lop, tang dan canh cau; beta* chon tren hat giong 100-102
+  bridge E7: mang tong hop 2 lop, tang dan canh cau; beta* chon tren seed 100-102
   all    chay tat ca cho AUCS va Lazega (thu muc --data) -> results_group.json, results_C.json
 
-Moi phuong phap chay 20 lan, hat giong 0..19; bao cao trung binh +- do lech chuan.
+Moi phuong phap chay 20 lan, seed 0..19; bao cao trung binh +- do lech chuan.
 Vi du:
   python exp_group.py group --layers l1.txt l2.txt l3.txt --labels truth.txt --out results_group.json
 """
@@ -30,7 +30,7 @@ LAMBDAS = (0.0, 0.25, 0.5, 0.75, 1.0)
 
 # ------------------------------------------------------------------ du lieu
 def load(path):
-    """Doc file canh: bo trong so, bo khuyen, coi canh vo huong."""
+    """Doc file canh: bo trong so, bo self-loop, coi canh vo huong."""
     G = nx.Graph()
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -227,8 +227,7 @@ def wlmerge(layers, seed=0, lam=0.5, use_cov=False):
     q_l : modularity cua phan hoach rieng lop l tren lop l
     a_l : do dong thuan = NMI trung binh giua phan hoach lop l va cac lop con lai
     c_l : do phu = ti le dinh co it nhat mot canh o lop l
-    GIA DINH: dinh nghia a_l o day la NMI trung binh; neu bao cao dung dinh nghia khac
-    thi sua ham agreement ben duoi."""
+    (dinh nghia q_l, a_l theo Muc 3.12 cua bao cao)"""
     nodes = list(layers[0].nodes())
     K = len(layers)
     parts = layer_partitions(layers, seed)
@@ -251,8 +250,8 @@ def wlmerge(layers, seed=0, lam=0.5, use_cov=False):
 
 # --------------------------------------------------- baseline multinet (tuy chon)
 def multinet_methods(layer_paths):
-    """Baseline thu vien multinet [7] qua goi `uunet`. Ten ham theo goi multinet;
-    KIEM TRA lai ten ham/cot ket qua voi phien ban uunet da cai (chua chay thu o day)."""
+    """Baseline thu vien multinet [7] qua goi `uunet` (can Python 3.8-3.12).
+    Moi ham tra ve bang (actor, layer, cid); nhan cua dinh = cong dong chiem da so qua cac lop."""
     try:
         import uunet.multinet as ml
     except Exception:
@@ -325,7 +324,7 @@ def show(name, r):
 
 
 def agreement(fn_a, fn_b, layers, seeds=SEEDS):
-    """NMI trung binh giua hai phuong phap (cung hat giong), vd CE-OR-B voi C-SG-OR."""
+    """NMI trung binh giua hai phuong phap (cung seed), vd CE-OR-B voi C-SG-OR."""
     nodes = list(layers[0].nodes())
     v = []
     for s in seeds:
@@ -383,8 +382,8 @@ def corrupt(layers, idx, p, seed=0):
 
 # ------------------------------------------------------- chia du lieu (chon lambda)
 def lambda_split(layers, truth, sel_seeds=range(10), rep_seeds=range(10, 20)):
-    """Chon lambda cua WL-Merge theo Q-bar (KHONG dung nhan) tren hat giong 0-9,
-    roi bao cao ket qua cua lambda da chon tren hat giong 10-19."""
+    """Chon lambda cua WL-Merge theo Q-bar (KHONG dung nhan) tren seed 0-9,
+    roi bao cao ket qua cua lambda da chon tren seed 10-19."""
     sel = {}
     for lam in LAMBDAS:
         r = run_method(lambda L, seed=0, lam=lam: wlmerge(L, seed, lam), layers, None, sel_seeds)
@@ -396,7 +395,7 @@ def lambda_split(layers, truth, sel_seeds=range(10), rep_seeds=range(10, 20)):
 
 
 def wl_weights(layers, seed=0, lam=0.0, use_cov=False):
-    """Trong so w_l cua WL-Merge o mot hat giong (de xem lop thua co bi uu ai khong)."""
+    """Trong so w_l cua WL-Merge o mot seed (de xem lop thua co bi uu ai khong)."""
     nodes = list(layers[0].nodes())
     K = len(layers)
     parts = layer_partitions(layers, seed)

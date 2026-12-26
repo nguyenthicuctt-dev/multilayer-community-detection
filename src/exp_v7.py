@@ -5,7 +5,7 @@ Cach chay (tu thu muc goc cua kho):
     python src/exp_v7.py e6|e7|e8|e9  # tung thi nghiem
 
 E6  Hai mang that (AUCS, Lazega), 20 seed. CE-AND, CE-OR (w_a, w_f), CE-OR-B, bon cau hinh
-    beta x khuyen (tach rieng tac dung cua canh cau va khuyen), C-SG-AND, C-SG-OR,
+    beta x self-loop (tach rieng tac dung cua canh cau va self-loop), C-SG-AND, C-SG-OR,
     modularity da lop. Do: dong thuan (NMI voi C-SG cung phep toan), NMI/ARI voi nhan
     van phong va linh vuc (Lazega), Qbar, do on dinh S.
 E7  Mang SBM 2 lop, 1000 nut, 10 nhom; p_out tang dan. 20 mang kiem tra (seed 0-19) moi muc,
@@ -46,7 +46,7 @@ def data_sets():
 
 
 def fixed(beta, loops, weighting="a"):
-    """CE-OR-B voi beta va khuyen co dinh (khong chon beta)."""
+    """CE-OR-B voi beta va self-loop co dinh (khong chon beta)."""
     def f(layers, seed=0, parts=None):
         nodes, parts, group = _parts_group(layers, seed, parts)
         M = meta_graph(union_graph(layers), internal_union(layers, parts), group,

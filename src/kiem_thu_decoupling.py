@@ -1,9 +1,9 @@
 """kiem_thu_decoupling.py - kiem thu nho cho decoupling.py (V7).
 
 Chay: python src/kiem_thu_decoupling.py   (tu thu muc goc cua kho)
-1. Canh noi phai xet trong CUNG mot lop (vi du AUCS, hat giong 0, cap 2-21).
-2. beta = 0, tat khuyen cho cung ket qua voi CE-OR.
-3. beta = 1, bat khuyen, w_a: tong trong so do thi meta = so canh mang OR.
+1. Canh noi phai xet trong CUNG mot lop (vi du AUCS, seed 0, cap 2-21).
+2. beta = 0, tat self-loop cho cung ket qua voi CE-OR.
+3. beta = 1, bat self-loop, w_a: tong trong so do thi meta = so canh mang OR.
 """
 import sys
 from pathlib import Path
@@ -25,13 +25,13 @@ G = union_graph(layers)
 wrong = sum(1 for u, v in G.edges() if not all(p[u] != p[v] for p in parts))
 assert len(I) == 274 and wrong == 288, (len(I), wrong)
 
-# 2. beta = 0, tat khuyen == CE-OR
+# 2. beta = 0, tat self-loop == CE-OR
 for s in range(5):
     a = ce_or(layers, s)[0]
     b = ce_or_b(layers, s, betas=(0.0,), loops=False)[0]
     assert a == b
 
-# 3. beta = 1, bat khuyen, w_a: tong trong so = so canh OR
+# 3. beta = 1, bat self-loop, w_a: tong trong so = so canh OR
 nodes, parts0, group = _parts_group(layers, 0, None)
 M = meta_graph(G, internal_union(layers, parts0), group, 1.0, 'a', True)
 assert abs(M.size(weight='weight') - G.number_of_edges()) < 1e-9

@@ -19,7 +19,7 @@ CÁCH CHẠY:  python src/run.py   (khoảng 1 phút; ghi results/results.json)
 BIẾN QUY ƯỚC
 - A: mảng ba chiều (số lớp K, n nút, n nút); A[k][i][j] = 1 nếu nút i, j có cạnh ở lớp k (đồ thị vô hướng, nhị phân).
 - Mỗi phân hoạch là một vectơ nhãn: nhãn[i] = chỉ số cộng đồng của nút i.
-- R = 20: mỗi cấu hình chạy 20 lần với hạt giống ngẫu nhiên 0..19 (Louvain có tính ngẫu nhiên).
+- R = 20: mỗi cấu hình chạy 20 lần với seed 0..19 (Louvain có tính ngẫu nhiên).
 """
 from pathlib import Path
 import itertools, json, time
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent   # thư mục gốc của kho
 # ====================================================================
 def load(edges, nodes, K):
     """Đọc tệp cạnh dạng 'lớp nút nút trọng số' thành mảng A (K, n, n).
-    Tiền xử lý (Mục 4.2): bỏ trọng số, bỏ khuyên, coi cạnh là vô hướng
+    Tiền xử lý (Mục 4.2): bỏ trọng số, bỏ self-loop, coi cạnh là vô hướng
     (Lazega có hướng: chỉ cần tồn tại một chiều thì có cạnh)."""
     idx = {v: i for i, v in enumerate(nodes)}          # đổi mã nút sang chỉ số 0..n-1
     A = np.zeros((K, len(nodes), len(nodes)), dtype=np.uint8)
@@ -44,19 +44,19 @@ def load(edges, nodes, K):
             continue
         a, u, v, _ = line.split()[:4]
         a, u, v = int(a) - 1, idx[int(u)], idx[int(v)]
-        if u != v:                                      # bỏ khuyên
+        if u != v:                                      # bỏ self-loop
             A[a, u, v] = A[a, v, u] = 1                 # đối xứng hóa
     return A
 
 # AUCS: 61 nút, 5 lớp; tệp nodes có 1 dòng tiêu đề
 aucs_nodes = [int(l.split()[0]) for l in open(ROOT / 'data/AUCS/CS-Aarhus_nodes.txt').read().split('\n')[1:] if l.strip()]
 AUCS = load(ROOT / 'data/AUCS/CS-Aarhus_multiplex.edges', aucs_nodes, 5)
-# Lazega: 71 nút, 3 lớp; tệp nodes có thuộc tính của nút (dùng làm nhãn thật)
+# Lazega: 71 nút, 3 lớp; tệp nodes có thuộc tính của nút (dùng làm nhãn tham chiếu)
 lz = pd.read_csv(ROOT / 'data/Lazega/Lazega-Law-Firm_nodes.txt', sep=r'\s+')
 LAZ = load(ROOT / 'data/Lazega/Lazega-Law-Firm_multiplex.edges', list(lz.nodeID), 3)
 
 DATA = {
-    # AUCS chưa có nhãn thật -> gt rỗng (chỉ chạy các độ đo không cần nhãn)
+    # AUCS chưa có nhãn tham chiếu -> gt rỗng (chỉ chạy các độ đo không cần nhãn)
     'AUCS': dict(A=AUCS, names=['lunch', 'facebook', 'coauthor', 'leisure', 'work'], gt={}),
     # Lazega: nhãn là thuộc tính nút do nhóm chọn (văn phòng = chính, lĩnh vực hành nghề = phụ)
     'Lazega': dict(A=LAZ, names=['advice', 'friendship', 'cowork'],
@@ -195,7 +195,7 @@ def multimod(A, seed, omg=1.0, gam=1.0):
     return comm(M, seed)
 
 def run_all(A, seed, lams=(0, 0.2, 0.5, 1)):
-    """Chạy mọi phương pháp một lần với một hạt giống. Trả về (dict phân hoạch, thống kê lớp).
+    """Chạy mọi phương pháp một lần với một seed. Trả về (dict phân hoạch, thống kê lớp).
     Khóa: layer1..K (từng lớp), C-SG-OR, C-SG-AND, MultiMod, WL<lam> (WL1 = gộp đều)."""
     st = layer_stats(A, seed); res = {}
     for k in range(len(A)):
@@ -216,12 +216,12 @@ for dn, d in DATA.items():
     out[dn] = {'stats': {'n': int(A.shape[1]),
                          'edges': [int(np.triu(A[k]).sum()) for k in range(len(A))],          # số cạnh mỗi lớp
                          'connected': [int((A[k].sum(1) > 0).sum()) for k in range(len(A))]}}  # số nút có cạnh mỗi lớp
-    runs = [run_all(A, s) for s in range(R)]            # 20 lần chạy, hạt giống 0..19
+    runs = [run_all(A, s) for s in range(R)]            # 20 lần chạy, seed 0..19
     E1 = {}
     for m in runs[0][0]:
         row = {'Qbar': [Qmean(A, r[0][m]) for r in runs],             # độ đo không cần nhãn
                'ncomm': [len(set(r[0][m])) for r in runs]}            # số cộng đồng tìm được
-        for g, y in d['gt'].items():                                   # độ đo so với nhãn thật (chỉ Lazega)
+        for g, y in d['gt'].items():                                   # độ đo so với nhãn tham chiếu (chỉ Lazega)
             row['nmi_' + g] = [nmi(y, r[0][m]) for r in runs]
             row['ari_' + g] = [ari(y, r[0][m]) for r in runs]
             row['omega_' + g] = [omega(y, r[0][m]) for r in runs]
