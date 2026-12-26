@@ -156,7 +156,7 @@ Trên Lazega, glouvain (0,583), flat_nw (0,583) và flat_ec (0,581) cho NMI văn
 |---|---|
 | Báo cáo đề tài (PDF) | [`bao-cao/Bao_cao_SNA_V7_Nhom8.pdf`](bao-cao/Bao_cao_SNA_V7_Nhom8.pdf) |
 | Báo cáo đề tài (Word) | [`bao-cao/Bao_cao_SNA_V7_Nhom8.docx`](bao-cao/Bao_cao_SNA_V7_Nhom8.docx) |
-| Slide thuyết trình | [`bao-cao/Slide_SNA_V7_Nhom8.pptx`](bao-cao/Slide_SNA_V7_Nhom8.pptx) |
+| Slide thuyết trình (PDF) | [`bao-cao/Slide_SNA_V7_Nhom8.pdf`](bao-cao/Slide_SNA_V7_Nhom8.pdf) |
 | Poster A0 | [`bao-cao/Poster_SNA_V7_Nhom8.pdf`](bao-cao/Poster_SNA_V7_Nhom8.pdf) |
 
 <a id="chay-lai"></a>
